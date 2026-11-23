@@ -1821,22 +1821,39 @@
 
 <div><h1 id="samba">Samba.<a class="headerlink" href="#samba" title="Permanent link">¶</a></h1>
 <h2 id="caracteristicas">Características.<a class="headerlink" href="#caracteristicas" title="Permanent link">¶</a></h2>
-<p>✔️ IBM crea el servicio <strong>smb (Server Message Block)</strong> para la compartición de recursos, un software propietario usado por Windows.</p>
+<p>✔️ IBM crea el servicio <code>smb (Server Message Block)</code> para la compartición de recursos, un software propietario usado por Windows.</p>
 <p>✔️ Samba es una implementación libre de dicho protocolo smb creado por IBM.</p>
-<p>✔️ Posteriormente Windows modificó el código de smb y lo renombró como CIFS (Common Internet File System).</p>
-<p>✔️ Su finalidad es la compartición de recursos (directorios/ficheros) e impresoras entre sistemas heterogéneos (Windows/Linux/Solaris/Mac OSX).</p>
-<p>✔️ Samba suele usar el puerto 139 o 445 TCP dependiendo de la versión.</p>
-<p>✔️ SMB tiene 3 versiones: SMB 1.0, 2.0, 3.0 y 4.0. Nunca debemos usar 1.0 y deberíamos intentar usar 3.0 que es más seguro.</p>
-<p>✔️ Samba también nos permite crear servidores de dominio activo (Active Directory) como Windows Server.</p>
-<div class="admonition info">
-<p class="admonition-title">RESUMEN</p>
-<p>🔥 CIFS: Protocolo SMB modificado por Windows para la compartición de recursos.</p>
-<p>🔥 SAMBA: Protocolo libre simulando la funcionalidad de SMB, usado en Linux.</p>
+<p>✔️ Posteriormente Windows modificó el código de smb y lo renombró como <code>CIFS</code> (Common Internet File System).</p>
+<p>✔️ Su finalidad es la <strong>compartición de recursos</strong> (directorios/ficheros) e impresoras entre sistemas heterogéneos (Windows/Linux/Solaris/Mac OSX).</p>
+<p>✔️ Samba suele usar el puerto <code>139 o 445 TCP</code> dependiendo de la versión.</p>
+<div class="admonition warning">
+<p class="admonition-title">Las versiones modernas usan el puerto 445 TCP.</p>
 </div>
+<p>✔️ SMB tiene 3 versiones: <code>SMB 1.0, 2.0, 3.0</code>. </p>
+<div class="admonition danger">
+<p class="admonition-title">Nunca debemos usar 1.0 y deberíamos intentar usar 3.0 que es más seguro.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">Directorio Activo</p>
+<p>Samba también nos permite crear servidores de dominio activo (Active Directory) como Windows Server.</p>
+</div>
+<figure>
+  <img src="imagenes/samba/14.png" width="1000">
+</figure>
+
 <h2 id="instalacion">Instalación.<a class="headerlink" href="#instalacion" title="Permanent link">¶</a></h2>
 <h3 id="servidor">Servidor.<a class="headerlink" href="#servidor" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code>apt<span class="w"> </span>install<span class="w"> </span>samba
 service<span class="w"> </span>smbd<span class="w"> </span>start
+
+<span class="c1"># Comprobar el servicio</span>
+systemctl<span class="w"> </span>status<span class="w"> </span>smbd
+
+<span class="c1"># Reiniciar el servicio</span>
+systemctl<span class="w"> </span>restart<span class="w"> </span>smbd
+
+<span class="c1"># Comprobar la configuración</span>
+testparm
 </code></pre></div>
 <h3 id="cliente">Cliente.<a class="headerlink" href="#cliente" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code>apt<span class="w"> </span>install<span class="w"> </span>samba-client
@@ -1850,7 +1867,7 @@ service<span class="w"> </span>smbd<span class="w"> </span>start
 <div class="highlight"><pre><span></span><code>nano<span class="w"> </span>/etc/samba/smb.conf
 </code></pre></div>
 <h3 id="2-creamos-los-recursos-a-compartir-cambio-de-parametros-del-servicio">2. Creamos los recursos a compartir / Cambio de parámetros del servicio.<a class="headerlink" href="#2-creamos-los-recursos-a-compartir-cambio-de-parametros-del-servicio" title="Permanent link">¶</a></h3>
-<p>Ejemplo: Al final del fichero añadimos un nuevo recurso.</p>
+<p>Ejemplo: Al final del fichero (/etc/smb.conf) añadimos un nuevo recurso.</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>ejercicio1<span class="o">]</span>
 <span class="w"> </span><span class="nv">comment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Prueba<span class="w"> </span>Ejercicio<span class="w"> </span><span class="m">1</span>
 <span class="w"> </span><span class="nv">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>/srv/ejercicio1
@@ -1860,13 +1877,18 @@ service<span class="w"> </span>smbd<span class="w"> </span>start
 <span class="w"> </span>create<span class="w"> </span><span class="nv">mask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0777</span>
 </code></pre></div>
 <h3 id="3-creamos-en-el-servidor-el-recurso-a-compartir">3. Creamos en el servidor el recurso a compartir.<a class="headerlink" href="#3-creamos-en-el-servidor-el-recurso-a-compartir" title="Permanent link">¶</a></h3>
-<p>Es importante que en las carpetas a compartir y padres tengan permiso de ejecución para poder entrar en caso de que no pongamos restricción por usuario/contraseña.</p>
+<div class="admonition important">
+<p class="admonition-title">Es importante que en las carpetas a compartir y padres tengan permiso de ejecución para poder entrar en caso de que no pongamos restricción por usuario/contraseña.</p>
+</div>
 <div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>–p<span class="w"> </span>/srv/ejercicio1
 chmod<span class="w"> </span><span class="m">755</span><span class="w"> </span>/srv/ejercicio1
 </code></pre></div>
 <h3 id="4-reiniciamos-el-servicio-para-que-surjan-efecto-los-cambios-de-configuracion">4. Reiniciamos el servicio para que surjan efecto los cambios de configuración.<a class="headerlink" href="#4-reiniciamos-el-servicio-para-que-surjan-efecto-los-cambios-de-configuracion" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code>service<span class="w"> </span>smbd<span class="w"> </span>restart
 </code></pre></div>
+<div class="admonition important">
+<p class="admonition-title">Tras cambios en el fichero de configuración siempre hay que reiniciar el servicio.</p>
+</div>
 <h2 id="permisos-carpetas">Permisos Carpetas.<a class="headerlink" href="#permisos-carpetas" title="Permanent link">¶</a></h2>
 <p>Un usuario debe cumplir con los permisos de:</p>
 <ul>

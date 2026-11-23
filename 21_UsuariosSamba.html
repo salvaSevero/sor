@@ -1840,7 +1840,7 @@
 </div>
 <h2 id="usuarios-y-grupos">Usuarios y Grupos.<a class="headerlink" href="#usuarios-y-grupos" title="Permanent link">¶</a></h2>
 <div class="admonition danger">
-<p>Los usuarios deben existir tanto en samba como en el servidor.</p>
+<p class="admonition-title">Los usuarios deben existir tanto en samba como en el servidor.</p>
 </div>
 <h3 id="crear-usuario-en-el-servidor">Crear usuario en el servidor<a class="headerlink" href="#crear-usuario-en-el-servidor" title="Permanent link">¶</a></h3>
 <p>Si no queremos que este usuario pueda acceder al sistema podemos ponerle un shell inexistente y no ponerle contraseña en el sistema.</p>
@@ -1905,7 +1905,7 @@ sudo<span class="w"> </span>getent<span class="w"> </span>group<span class="w"> 
 <h2 id="restriccion-por-ip">Restricción por IP<a class="headerlink" href="#restriccion-por-ip" title="Permanent link">¶</a></h2>
 <p>hosts allow | deny: Permite restringir el acceso por IP:</p>
 <ul>
-<li>Permitir redes →  hosts allow = 192.168.2.0/255.255.255.0 192.168.3.0/255.255.255.0</li>
+<li>Permitir redes →  hosts allow = 192.168.2.0/24 192.168.3.0/24</li>
 <li>IP específica → hosts allow = 192.168.2.5 192.168.3.100 192.168.3.200</li>
 <li>Permitir una red excepto una IP → hosts allow = 150.203. EXCEPT 150.203.6.66</li>
 <li>Permitir por parte de red →   hosts allow = 192.168.   </li>
@@ -1936,7 +1936,7 @@ sudo<span class="w"> </span>getent<span class="w"> </span>group<span class="w"> 
 <p>Su funcionamiento es más permisivo, es decir, si tenemos:</p>
 <p>hosts allow = 127.0.0.1 192.168.2.0/24 192.168.3.0/24</p>
 <p>hosts deny = 127.0.0.1 192.168.2.0/24 192.168.3.0/24</p>
-<p>Permite el acceso porque manda el allow ante el deny.</p>
+<p>En Samba tiene prioridad el allow frente al deny.</p>
 </div>
 <h2 id="restaurar-conexiones-en-windows">Restaurar Conexiones en Windows.<a class="headerlink" href="#restaurar-conexiones-en-windows" title="Permanent link">¶</a></h2>
 <p>En Windows las conexiones se quedan guardadas en memoria, por lo que una vez iniciado sesión en un servicio SAMBA, por ejemplo con el usuario "salva" ya no nos saltará de nuevo la ventana para introducir las credenciales de nuevo.</p>

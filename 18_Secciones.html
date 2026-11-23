@@ -1826,7 +1826,7 @@
 <h3 id="ejemplo">Ejemplo<a class="headerlink" href="#ejemplo" title="Permanent link">¶</a></h3>
 <p>En el siguiente ejemplo test_AUX coge los valores de global, en cambio test sobrescribe dichos valores.</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span>global<span class="o">]</span><span class="w"> </span>
-<span class="w">    </span>guest<span class="w"> </span><span class="nv">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>no
+<span class="w">    </span><span class="nv">public</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>no
 <span class="w">    </span><span class="nv">browseable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>yes
 <span class="w">    </span><span class="nb">read</span><span class="w"> </span><span class="nv">only</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>yes
 <span class="o">[</span>test_AUX<span class="o">]</span>
@@ -1838,7 +1838,7 @@
 <span class="w">    </span><span class="nv">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>/export/samba/test
 </code></pre></div>
 <h2 id="seccion-homes">Sección [homes].<a class="headerlink" href="#seccion-homes" title="Permanent link">¶</a></h2>
-<p>Permite indicar las opciones para el /home de los usuarios existentes en el servidor. De tal forma que podríamos acceder a nuestro /home desde cualquier máquina del grupo de trabajo de la siguiente forma: <strong>\IP_SERVIDOR\usuario.</strong></p>
+<p>Permite indicar las opciones para el /home de los usuarios existentes en el servidor. De tal forma que podríamos acceder a nuestro /home desde cualquier máquina del grupo de trabajo de la siguiente forma: <strong>//IP_SERVIDOR/usuario.</strong></p>
 <h2 id="seccion-printers">Sección [printers].<a class="headerlink" href="#seccion-printers" title="Permanent link">¶</a></h2>
 <p>Información del trato para la compartición de impresoras en red.</p>
 <h3 id="instalar-el-paquete-cups-que-gestiona-impresoras">Instalar el paquete CUPS que gestiona impresoras.<a class="headerlink" href="#instalar-el-paquete-cups-que-gestiona-impresoras" title="Permanent link">¶</a></h3>
@@ -1855,22 +1855,22 @@ service<span class="w"> </span>nmbd<span class="w"> </span>start
 <div class="highlight"><pre><span></span><code><span class="o">[</span>compartidoUser1<span class="o">]</span>
 <span class="nv">comment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Carpeta<span class="w"> </span>compartida<span class="w"> </span>
 <span class="nv">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>/media/compartido/user1
-guest<span class="w"> </span><span class="nv">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Yes
-<span class="nb">read</span><span class="w"> </span><span class="nv">only</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>Yes
+guest<span class="w"> </span><span class="nv">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>yes
+<span class="nb">read</span><span class="w"> </span><span class="nv">only</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>yes
 write<span class="w"> </span><span class="nv">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>@Ceos,<span class="w"> </span>administrador,<span class="w"> </span>user1<span class="w"> </span>
 directory<span class="w"> </span><span class="nv">mask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0755</span>
 </code></pre></div>
-<div class="admonition note">
-<p class="admonition-title">Resumen Ejemplo</p>
+<details class="question">
+<summary>¿Qué hace el Ejemplo?</summary>
 <ul>
 <li>
-<p>Estas líneas crean un recurso compartido con el nombre compartidoUser1 en el directorio /media/compartido/user1 de solo lectura, con acceso de invitado, los usuarios administrador y user1 pueden escribir y el grupo @Ceos también.</p>
+<p>Crean un recurso compartido con el nombre compartidoUser1 en el directorio /media/compartido/user1 de solo lectura, con acceso de invitado, los usuarios administrador y user1 pueden escribir y el grupo @Ceos también.</p>
 </li>
 <li>
 <p>Además, se aplicará una máscara de permisos automática de 0755 a los ficheros y carpetas que se creen en este recurso.</p>
 </li>
 </ul>
-</div>
+</details>
 <div class="center-table">
 <table>
 <thead>
@@ -1898,7 +1898,7 @@ directory<span class="w"> </span><span class="nv">mask</span><span class="w"> </
 </tr>
 <tr>
 <td style="text-align: center;"><code>guest ok</code></td>
-<td style="text-align: left;">No es necesario introducir contraseña (modo invitado). Por defecto "yes".</td>
+<td style="text-align: left;">No es necesario introducir contraseña (modo invitado). Por defecto "no".</td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>public</code></td>
@@ -1918,11 +1918,11 @@ directory<span class="w"> </span><span class="nv">mask</span><span class="w"> </
 </tr>
 <tr>
 <td style="text-align: center;"><code>create Mask</code></td>
-<td style="text-align: left;">Indica los permisos de los ficheros creados por los clientes. Por defecto 0744.</td>
+<td style="text-align: left;">Indica los permisos máximos de los ficheros creados por los clientes. Por defecto 0744.</td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>directory Mask</code></td>
-<td style="text-align: left;">Indica los permisos de los directorios creados. Por defecto 0755.</td>
+<td style="text-align: left;">Indica los permisos máximos de los directorios creados. Por defecto 0755.</td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>valid users</code></td>

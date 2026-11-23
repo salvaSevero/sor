@@ -1908,8 +1908,9 @@ incus<span class="w"> </span>launch<span class="w"> </span>images:ubuntu/24.04<s
 <p class="admonition-title">¿Cómo sabemos qué imágenes podemos usar para crear un contenedor?</p>
 <p>Podemos ver las imágenes disponibles en <strong>https://images.linuxcontainers.org</strong> (incus remote list).</p>
 </div>
-<h3 id="listar-los-contenedores">Listar los contenedores.<a class="headerlink" href="#listar-los-contenedores" title="Permanent link">¶</a></h3>
+<h3 id="listar-los-contenedores-y-proyectos">Listar los contenedores y proyectos.<a class="headerlink" href="#listar-los-contenedores-y-proyectos" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code>incus<span class="w"> </span>list
+incus<span class="w"> </span>project<span class="w"> </span>list
 </code></pre></div>
 <h3 id="parar-reiniciar-o-arrancar-un-contenedor">Parar, reiniciar o arrancar un contenedor.<a class="headerlink" href="#parar-reiniciar-o-arrancar-un-contenedor" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1">#Parar:</span>
@@ -1958,8 +1959,10 @@ incus<span class="w"> </span>file<span class="w"> </span>pull<span class="w"> </
 <ul>
 <li>Si queremos llevarnos un contenedor a otro ordenador podemos hacer una copia en un fichero comprimido y subirlo a la nube o a un USB.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="c1">#Cliente1 es el contenedor y cliente1.tar.gz es el fichero comprimido que podremos llevarnos a otro PC.</span>
-incus<span class="w"> </span><span class="nb">export</span><span class="w"> </span>cliente1<span class="w"> </span>cliente1.tar.gz
+<div class="highlight"><pre><span></span><code><span class="c1">#En caso de que esté asociado a un proyecto que no permita realizar backups:</span>
+incus<span class="w"> </span>project<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;project_name&gt;<span class="w"> </span><span class="nv">restricted</span><span class="o">=</span><span class="nb">false</span>
+<span class="c1">#Cliente1 es el contenedor y cliente1.tar.gz es el fichero comprimido que podremos llevarnos a otro PC.</span>
+incus<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--project<span class="w"> </span>practicas<span class="w"> </span>XXXX<span class="w"> </span>./XXXX.tar.gz
 </code></pre></div>
 <ul>
 <li>Si quisiéramos restaurar un contenedor a partir de un fichero comprimido.</li>
