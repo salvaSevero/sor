@@ -1948,11 +1948,20 @@ sudo<span class="w"> </span>getent<span class="w"> </span>group<span class="w"> 
 <h2 id="logs">Logs.<a class="headerlink" href="#logs" title="Permanent link">¶</a></h2>
 <p>Los logs del sistema se suelen guardar en <strong>/var/log</strong>:</p>
 <ul>
-<li>syslog: Logs del sistema.</li>
-<li>auth.log: Intentos de logs de autentificaciones fallidas en servicios del sistema (SSH, SCP, SAMBA).</li>
-<li>/var/log/samba: Logs relacionados con samba.</li>
+<li><code>syslog</code>: Logs del sistema.</li>
+<li><code>auth.log</code>: Intentos de logs de autentificaciones fallidas en servicios del sistema (SSH, SCP, SAMBA).</li>
+<li><code>/var/log/samba</code>: Logs relacionados con samba.<ul>
+<li><code>log.smbd</code>: Registros generales del servicio smbd.</li>
+<li><code>log.192.168.1.5</code>: Logs relacionados con el cliente con IP 102.168.1.5.</li>
 </ul>
-<p>Por defecto en samba se almacena los fallos del servicio en syslog y los fallos de autenticación en auth.log.</p>
+</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Es recomendable usar comandos como <code>less</code> o <code>tail</code> para revisar logs.</p>
+</div>
+<div class="admonition important">
+<p class="admonition-title">El comando <code>journalctl</code> muestra mensajes registrados para servicios de Samba (smbd).</p>
+</div>
 <div class="center-table">
 <table>
 <thead>
@@ -1979,14 +1988,29 @@ sudo<span class="w"> </span>getent<span class="w"> </span>group<span class="w"> 
 </figure>
 
 <h3 id="ejemplos">Ejemplos.<a class="headerlink" href="#ejemplos" title="Permanent link">¶</a></h3>
-<p>En el siguiente ejemplo se guarda un log por cada máquina (%m). Por ejemplo en "log.192.168.56.1"</p>
-<p>En ese log se guarda un nivel uno en general y un nivel 3 para autenticación.</p>
-<p>Level 1 del servicio --&gt; Solo guarda errores del servicio.</p>
-<p>Level 3 de autenticación --&gt; Guarda fallos y aciertos en la autenticación.</p>
-<div class="highlight"><pre><span></span><code>log<span class="w"> </span><span class="nv">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>/var/log/samba/log.%m
-log<span class="w"> </span><span class="nv">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>auth_audit:3<span class="w"> </span>auth_json_audit:3
+<h4 id="ejemplo-1">Ejemplo 1.<a class="headerlink" href="#ejemplo-1" title="Permanent link">¶</a></h4>
+<div class="highlight"><pre><span></span><code><span class="c1">#Se guarda un log por cada máquina (%m). Por ejemplo en "log.192.168.56.1"</span>
+log<span class="w"> </span><span class="nv">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>/var/log/samba/log.%m
+
+<span class="c1">#Se guarda un nivel de detalle 1 a nivel general y un nivel 3 para autenticación (fallos y aciertos).</span>
+<span class="c1">#Level 1 del servicio --&gt; Solo guarda errores del servicio.</span>
+<span class="c1">#Level 3 de autenticación --&gt; Guarda fallos y aciertos en la autenticación.</span>
+log<span class="w"> </span><span class="nv">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>auth_audit:3
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>log<span class="w"> </span><span class="nv">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>%S.log
+<h3 id="ejemplo-2">Ejemplo 2.<a class="headerlink" href="#ejemplo-2" title="Permanent link">¶</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">#En el siguiente ejemplo se guarda un log por recurso compartido (%S). Por ejemplo en "log.examenes"</span>
+<span class="c1"># %S se sustituye por el nombre del recurso compartido.</span>
+log<span class="w"> </span><span class="nv">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>%S.log
+</code></pre></div>
+<h3 id="ejemplo-3">Ejemplo 3.<a class="headerlink" href="#ejemplo-3" title="Permanent link">¶</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">#Consulta los últimos 50 mensajes del sistema relacionados con smbd.</span>
+sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>smbd<span class="w"> </span>-n<span class="w"> </span><span class="m">50</span>
+
+<span class="c1">#Va mostrando los mensajes de smbd que van llegando al sistema de registros (tail -f).</span>
+sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>smbd<span class="w"> </span>-f
+
+<span class="c1">#Mensajes de la última hora.</span>
+sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>smbd<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
 </code></pre></div></div>
 
 
