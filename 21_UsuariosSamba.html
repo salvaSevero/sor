@@ -1070,6 +1070,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#permisos-especiales" class="md-nav__link">
+    <span class="md-ellipsis">
+      Permisos Especiales.
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#restriccion-por-ip" class="md-nav__link">
     <span class="md-ellipsis">
       Restricción por IP
@@ -1901,6 +1910,44 @@ sudo<span class="w"> </span>getent<span class="w"> </span>group<span class="w"> 
 <p>⚡ admin users = salva</p>
 <div class="admonition danger">
 <p>No es una práctica recomendable, solo debe ser usada si es totalmente necesaria.</p>
+</div>
+<h2 id="permisos-especiales">Permisos Especiales.<a class="headerlink" href="#permisos-especiales" title="Permanent link">¶</a></h2>
+<ul>
+<li><code>Sticky bit (1)</code>: Limita quién puede borrar o renombrar los archivos de otros usuarios.</li>
+</ul>
+<div class="highlight"><pre><span></span><code>chmod<span class="w"> </span><span class="m">1777</span><span class="w"> </span>/srv/samba/intercambio
+ls<span class="w"> </span>-l<span class="w"> </span>/srv/samba/intercambio
+<span class="c1">#drwxrwxrwt 2 root root 4096 nov 27 12:00 /srv/samba/intercambio</span>
+<span class="c1">#La t significa que tiene ejecución (x) + sticky bit.</span>
+<span class="c1">#Una T significa que tiene sticky bit pero no permiso de ejecución.</span>
+</code></pre></div>
+<p>Dado que ahora la carpeta intercambio tiene el sticky bit activado:</p>
+<ul>
+<li>
+<p>Si el usuario Perico crea un fichero otro usuario no podrá borrar ni renombrar su fichero.</p>
+</li>
+<li>
+<p>Únicamente el propietario del directorio padre o el usuario propietario del nuevo fichero (Perico) podrán borrar/renombrar.</p>
+</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Sticky bit no impide que un usuario lea los archivos de otros, solo que no pueda borrar/renombrar.</p>
+</div>
+<ul>
+<li><code>SGID (Set Group ID)</code>: Permite que los archivos y subdirectorios creados hereden el grupo propietario del directorio padre.</li>
+</ul>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>chown<span class="w"> </span>root:informatica<span class="w"> </span>/srv/samba/informatica
+sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">2770</span><span class="w"> </span>/srv/samba/informatica
+ls<span class="w"> </span>-l<span class="w"> </span>/srv/samba/informatica
+<span class="c1">#drwxrws--- 2 root informatica 4096 nov 27 12:00 /srv/samba/informatica</span>
+<span class="c1">#La s indica permisos de ejecución + SGID.</span>
+<span class="c1">#Una S significaría que no tiene permisos de ejecución pero sí SGID activado.</span>
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">SGID es muy útil cuando varios trabajadores usan la misma carpeta compartida.</p>
+</div>
+<div class="admonition important">
+<p class="admonition-title">Si usamos el permiso especial "3" se activarán tanto el sticky bit como el SGID.</p>
 </div>
 <h2 id="restriccion-por-ip">Restricción por IP<a class="headerlink" href="#restriccion-por-ip" title="Permanent link">¶</a></h2>
 <p>hosts allow | deny: Permite restringir el acceso por IP:</p>
