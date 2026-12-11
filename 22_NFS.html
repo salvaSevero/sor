@@ -1837,22 +1837,31 @@
 
 <div><h1 id="nfs">NFS<a class="headerlink" href="#nfs" title="Permanent link">¶</a></h1>
 <ul>
-<li>NFS (Network File System) es un protocolo que permite la compartición de recursos entre sistemas heterogéneos.</li>
+<li><code>NFS (Network File System)</code> es un protocolo que permite la compartición de recursos entre sistemas heterogéneos.</li>
 <li>Creado por Sun Microsystems en 1985.</li>
 <li>Versión actual NFSv4. Las versiones anteriores prácticamente no tienen medidas de seguridad implementadas.</li>
 <li>Es compatible con una autenticación externa con Kerberos.</li>
 <li>Está implementado en Linux, macOS y Windows.</li>
 </ul>
 <h2 id="ventajas-nfs">Ventajas NFS.<a class="headerlink" href="#ventajas-nfs" title="Permanent link">¶</a></h2>
-<p>✅ Al centralizar los recursos evitamos tener varias copias en diferentes equipos de la red → Ahorrando espacio y evitando duplicidad de información.</p>
-<p>✅ Asegura la integridad de los datos al obligar a que todas las escrituras sean finalizadas antes de que otro usuario haga modificaciones.</p>
-<p>✅ Permite la compartición de los perfiles de usuario (/home/).</p>
-<p>✅ Permite compartir dispositivos de almacenamiento externos como memorias flash o discos externos. </p>
-<p>✅ Características de seguridad para el control de acceso: ACLS o KERBEROS.</p>
+<p>✅ Al <strong>centralizar los recurso</strong>s evitamos tener varias copias en diferentes equipos de la red → Ahorrando espacio y evitando duplicidad de información.</p>
+<p>✅ Asegura la <strong>integridad de los datos</strong> al obligar a que todas las escrituras sean finalizadas antes de que otro usuario haga modificaciones.</p>
+<p>✅ Permite la <strong>compartición de los perfiles</strong> de usuario (/home/).</p>
+<p>✅ Permite <strong>compartir dispositivos de almacenamiento externos</strong> como memorias flash o discos externos. </p>
+<p>✅ Características de seguridad para el <strong>control de acceso</strong>: ACLS o KERBEROS.</p>
 <h2 id="desventajas-nfs">Desventajas NFS.<a class="headerlink" href="#desventajas-nfs" title="Permanent link">¶</a></h2>
-<p>❌ No soporta "failover", es decir, si se produce un error no puede conmutar automáticamente a un segundo servidor. </p>
-<p>❌ NFS no tiene balanceo de carga. Por lo que no pueden haber más de un servidor compartiendo la carga de trabajo.</p>
+<p>❌ No soporta <strong>failover</strong>, es decir, si se produce un error no puede conmutar automáticamente a un segundo servidor.</p>
+<p>❌ NFS no tiene <strong>balanceo de carga</strong>. Por lo que no pueden haber más de un servidor compartiendo la carga de trabajo.</p>
+<div class="admonition warning">
+<p class="admonition-title">Que el protocolo no soporte failover o balanceo de carga no quiere decir que no se pudiera conseguir con un servicio diferente que balanceé las solicitudes NFS.</p>
+</div>
 <p>❌ NFS tiene una carencia en el control de permisos, identifica a los usuarios directamente por UID/GID, por lo que si en el servidor existe un usuario “javi” con UID 1003 y en el cliente hay un usuario “maría” con UID 1003 el sistema NFS los confunde y a ambos les da los mismos permisos. Para solventarlo se combina con un servicio LDAP que se encargará de la gestión de los permisos. </p>
+<div class="admonition tip">
+<p class="admonition-title">Con el comando <code>id (id maria)</code> podemos comprobar el UID del usuario.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Con <code>ls -ln</code> podemos ver los UID del usuario y grupo propietario.</p>
+</div>
 <h2 id="instalacion-y-configuracion-en-servidor-ubuntu">Instalación y Configuración  en servidor Ubuntu.<a class="headerlink" href="#instalacion-y-configuracion-en-servidor-ubuntu" title="Permanent link">¶</a></h2>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>nfs-kernel-server
 </code></pre></div>
@@ -1875,10 +1884,14 @@ chmod<span class="w"> </span>-R<span class="w"> </span><span class="m">777</span
 <p class="admonition-title">Estructura /etc/exports</p>
 <p>ruta cliente_1(opciones) cliente_2(opciones) …</p>
 </div>
-<div class="highlight"><pre><span></span><code>/srv/nfsEjemplo<span class="w"> </span>*<span class="o">(</span>rw,sync,no_root_squash,no_subtree_check<span class="o">)</span>
+<div class="highlight"><pre><span></span><code>/srv/nfsEjemplo<span class="w"> </span>*<span class="o">(</span>rw,sync,root_squash,no_subtree_check<span class="o">)</span>
 </code></pre></div>
-<h3 id="reiniciar-el-servicio">Reiniciar el servicio.<a class="headerlink" href="#reiniciar-el-servicio" title="Permanent link">¶</a></h3>
-<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>nfs-server
+<h3 id="reiniciar-el-servicio-o-aplicar-los-cambios-directamente-con-exportfs">Reiniciar el servicio o Aplicar los cambios directamente con exportfs.<a class="headerlink" href="#reiniciar-el-servicio-o-aplicar-los-cambios-directamente-con-exportfs" title="Permanent link">¶</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">#Reiniciar el servicio.</span>
+sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>nfs-server
+
+<span class="c1">#Aplicar los cambios de exportaciones.</span>
+sudo<span class="w"> </span>exportfs<span class="w"> </span>-rav
 </code></pre></div>
 <h2 id="instalacion-y-configuracion-en-cliente-ubuntu">Instalación y Configuración en cliente Ubuntu.<a class="headerlink" href="#instalacion-y-configuracion-en-cliente-ubuntu" title="Permanent link">¶</a></h2>
 <h3 id="instalacion">Instalación.<a class="headerlink" href="#instalacion" title="Permanent link">¶</a></h3>
@@ -1898,7 +1911,7 @@ chmod<span class="w"> </span>-R<span class="w"> </span><span class="m">777</span
 <ol start="3">
 <li>Montamos con el servidor.</li>
 </ol>
-<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>mount<span class="w"> </span><span class="m">192</span>.168.56.100:/srv/nfsEjemplo<span class="w"> </span>/mnt/compartida
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>mount<span class="w"> </span>-t<span class="w"> </span>nfs<span class="w"> </span>IP_SERVIDOR:/srv/nfsEjemplo<span class="w"> </span>/mnt/compartida
 </code></pre></div>
 <ol start="4">
 <li>Comprobamos el montaje</li>
@@ -1973,42 +1986,57 @@ chmod<span class="w"> </span>-R<span class="w"> </span><span class="m">777</span
 <p>Mejora el rendimiento a cambio de que exista el riesgo de corrupción en los archivos o, incluso, en todo el sistema de archivos, si se produjese una interrupción del fluido eléctrico o un bloqueo del sistema. Recibe la orden de escritura y confirma al cliente que ha sido realizada con éxito (mentira, ya que no ha sido realizada), acto seguido puede recibir X órdenes de otros clientes y a todos les hará lo mismo, finalmente realiza escribe todos los cambios a la vez. Por tanto es más rápido que el método síncrono ya que no debe realizar tantos accesos a memoria.</p>
 </div>
 <h3 id="ejemplos">Ejemplos<a class="headerlink" href="#ejemplos" title="Permanent link">¶</a></h3>
-<div class="highlight"><pre><span></span><code>/home<span class="w"> </span>*<span class="o">(</span>rw,sync,no_root_squash,no_subtree_check<span class="o">)</span>
+<div class="highlight"><pre><span></span><code>/home<span class="w"> </span>*<span class="o">(</span>rw,sync,root_squash,no_subtree_check<span class="o">)</span>
 ~/compartida<span class="w"> </span>*<span class="o">(</span>rw,sync,no_subtree_check<span class="o">)</span>
 
 /usr/local<span class="w">   </span><span class="m">192</span>.168.0.1<span class="o">(</span>ro<span class="o">)</span><span class="w"> </span><span class="m">192</span>.168.0.2<span class="o">(</span>ro<span class="o">)</span>
-/srv/salva<span class="w">        </span><span class="m">192</span>.168.0.1<span class="o">(</span>rw<span class="o">)</span><span class="w"> </span><span class="m">192</span>.168.0.2<span class="o">(</span>rw<span class="o">)</span>
+/srv/salva<span class="w">   </span><span class="m">192</span>.168.0.1<span class="o">(</span>rw<span class="o">)</span><span class="w"> </span><span class="m">192</span>.168.0.2<span class="o">(</span>rw<span class="o">)</span>
 
-/srv/local<span class="w"> </span><span class="m">192</span>.168.0.0/255.255.255.0<span class="o">(</span>ro<span class="o">)</span>
-/srv/pepe<span class="w">      </span><span class="m">192</span>.168.0.0/255.255.255.0<span class="o">(</span>rw<span class="o">)</span>
+/srv/local<span class="w"> </span><span class="m">192</span>.168.0.0/24<span class="o">(</span>ro<span class="o">)</span>
+/srv/pepe<span class="w">  </span><span class="m">192</span>.168.0.0/255.255.255.0<span class="o">(</span>rw<span class="o">)</span>
 </code></pre></div>
 <h2 id="montaje-automatico-del-cliente-en-sistemas-linux">Montaje automático del cliente en sistemas Linux.<a class="headerlink" href="#montaje-automatico-del-cliente-en-sistemas-linux" title="Permanent link">¶</a></h2>
-<p>El fichero <mark class="critic"><strong>/etc/fstab</strong></mark> (file systems table) almacena la información necesaria sobre los diferentes volúmenes que se montarán durante el arranque del sistema.</p>
+<p>El fichero <strong>/etc/fstab</strong> (file systems table) almacena la información necesaria sobre los diferentes volúmenes que se montarán durante el arranque del sistema.</p>
 <p>Cada línea del archivo representa un volumen diferente y atiende al siguiente formato:</p>
 <ul>
 <li>
-<p><strong>Dispositivo</strong>: Referencia al volumen que vamos a montar. En este caso su valor será 192.168.2.4:/home/sor/compartida.</p>
+<p><code>Dispositivo</code>: Referencia al volumen que vamos a montar. En este caso su valor será 192.168.2.4:/home/sor/compartida.</p>
 </li>
 <li>
-<p><strong>Punto de montaje</strong>: La carpeta donde se montarán los datos del volumen. Su valor para la primera carpeta será /mnt/nfs/home/sor/compartida.</p>
+<p><code>Punto de montaje</code>: La carpeta donde se montarán los datos del volumen. Su valor para la primera carpeta será /mnt/nfs/home/sor/compartida.</p>
 </li>
 <li>
-<p><strong>Sistema de archivos</strong>: Indica el sistema de archivos utilizado en el volumen. En ambos casos, el valor será nfs.</p>
+<p><code>Sistema de archivos</code>: Indica el sistema de archivos utilizado en el volumen. En ambos casos, el valor será nfs.</p>
 </li>
 <li>
-<p><strong>Opciones</strong>: Indica los parámetros que usará mount para montar el dispositivo. Estarán separadas por comas y no incluirán espacios. En este caso las opciones serán auto,noatime,nolock,bg,nfsvers=3,intr,tcp,actimeo=1800. Estas opciones son explicadas en detalle en la documentación oficial de ubuntu Enlace.</p>
+<p><code>Opciones</code>: Indica los parámetros que usará mount para montar el dispositivo. Estarán separadas por comas y no incluirán espacios. Estas opciones son explicadas en detalle en la documentación oficial de ubuntu Enlace.</p>
+<ul>
+<li>
+<p><code>defaults</code>: Opciones predeterminadas.</p>
 </li>
 <li>
-<p><strong>Frecuencia de respaldo</strong>: Frecuencia con la que se utiliza la herramienta dump para respaldar (copiar) el sistema de archivos. Si su valor es cero, el volumen no se respalda.</p>
+<p><code>_netdev</code>: Montaje depende de que haya red.</p>
 </li>
 <li>
-<p><strong>Orden de revisión</strong>: Orden en el que la herramienta fsck revisa el volumen en busca de posibles errores durante el proceso de inicio. Si su valor es cero, el volumen no se revisa.</p>
+<p><code>nofail</code>: Permite continuar el arrannque del sistema aunque falle el montaje.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><code>Frecuencia de respaldo</code>: Frecuencia con la que se utiliza la herramienta dump para respaldar (copiar) el sistema de archivos. Si su valor es cero, el volumen no se respalda.</p>
+</li>
+<li>
+<p><code>Orden de revisión</code>: Orden en el que la herramienta fsck revisa el volumen en busca de posibles errores durante el proceso de inicio. Si su valor es cero, el volumen no se revisa.</p>
 </li>
 </ul>
 <p>Por lo tanto se debe incluir la línea indicada abajo para realizar la configuración automática del montaje:</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>nano<span class="w"> </span>/etc/fstab
+
 <span class="c1">#IP_SERVIDOR:RUTA_SERVIDOR RUTA_CLIENTE nfs OPCIONES 0 0</span>
-<span class="m">192</span>.168.2.4:/home/sor/compartida<span class="w"> </span>/mnt/nfs/home/sor/compartida<span class="w"> </span>nfs<span class="w"> </span>auto,noatime,nolock,bg,nfsvers<span class="o">=</span><span class="m">3</span>,intr,tcp,actimeo<span class="o">=</span><span class="m">1800</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
+<span class="m">192</span>.168.2.4:/home/sor/compartida<span class="w"> </span>/mnt/nfs/home/sor/compartida<span class="w"> </span>nfs<span class="w"> </span>defaults,_netdev,nofail<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
+
+<span class="c1">#Comprobar tras la edición del fichero que funciona el montaje sin necesidad de reiniciar.</span>
+sudo<span class="w"> </span>mount<span class="w"> </span>-a
 </code></pre></div></div>
 
 
